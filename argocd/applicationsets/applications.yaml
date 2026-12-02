@@ -434,6 +434,9 @@ spec:
                 log-level: info
                 web:
                   hostname: "0.0.0.0"
+                  # Links in alert payloads (e.g. Alertmanager's generatorURL)
+                  # point here; the UI is reached by port-forward.
+                  external-url: http://localhost:8080
                 prometheus:
                   hostname: "0.0.0.0"
                 nats:

@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Resources the insights-impact release needs beside the chart: its own
+# ExternalSecret, kept apart from insights-nats-creds so nothing here can
+# affect the lab Insights node.
+resources:
+  - externalsecret.yaml

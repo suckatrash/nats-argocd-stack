@@ -497,6 +497,129 @@ spec:
             duration: 5s
             maxDuration: 3m
 ---
+# Pull request impact assessment, run as its own client-only Insights node: no
+# indexer, scraper or web. It queries the lab node above over NATS, so it never
+# opens that node's database and can run a different build.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: insights-impact
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/suckatrash/nats-argocd-stack.git
+        revision: main
+        files:
+          - path: "clusters/*/config.yaml"
+  template:
+    metadata:
+      name: '{{.cluster.name}}-insights-impact'
+      annotations:
+        argocd.argoproj.io/sync-wave: "6"
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      destination:
+        server: '{{.cluster.server}}'
+        namespace: insights
+      sources:
+        - repoURL: https://github.com/synadia-io/helm-charts.git
+          targetRevision: 5a2bd5fafe47d960f9a3a529931aae35b0a8eaa2
+          path: charts/insights
+          helm:
+            releaseName: insights-impact
+            values: |
+              image:
+                registry: {{.apps.insights.image.registry}}
+                repository: {{.apps.insights.image.repository}}
+                tag: {{.apps.insightsImpact.image.tag}}
+              # Nothing to keep: the lease lives in NATS KV and reports live
+              # on the pull requests.
+              persistence:
+                enabled: false
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+              # With web off the chart sets no probes: there is no /healthz.
+              config:
+                data-dir: /var/lib/insights
+                log-level: info
+                node:
+                  id: impact
+                indexer:
+                  enabled: false
+                scraper:
+                  enabled: false
+                web:
+                  enabled: false
+                updater:
+                  enabled: false
+                prometheus:
+                  hostname: "0.0.0.0"
+                sink:
+                  embed: false
+                # Unused with the scraper off; the chart refuses a config that
+                # names no system.
+                sys:
+                  server: nats://{{.apps.nats.host}}:4222
+                nats:
+                  server: nats://{{.apps.nats.host}}:4222
+                  creds: /etc/insights/creds/impact.creds
+                impact:
+                  enabled: true
+                  api-key: ${ANTHROPIC_API_KEY}
+                  repos:
+                    - repo: suckatrash/nats-order-pipeline
+                      token: ${GITHUB_TOKEN_ORDER_PIPELINE}
+                      systems: [default]
+                      exclude: ["**/*.md"]
+                      fail-on: high
+                      prometheus:
+                        url: http://minimal.prometheus.svc.cluster.local
+              extraVolumes:
+                - name: creds
+                  secret:
+                    secretName: insights-impact
+                    items:
+                      - key: impact.creds
+                        path: impact.creds
+                    defaultMode: 0400
+              extraVolumeMounts:
+                - name: creds
+                  mountPath: /etc/insights/creds
+                  readOnly: true
+              extraEnv:
+                ANTHROPIC_API_KEY:
+                  valueFrom:
+                    secretKeyRef:
+                      name: insights-impact
+                      key: anthropic-api-key
+                GITHUB_TOKEN_ORDER_PIPELINE:
+                  valueFrom:
+                    secretKeyRef:
+                      name: insights-impact
+                      key: github-token-order-pipeline
+        - repoURL: https://github.com/suckatrash/nats-argocd-stack.git
+          targetRevision: main
+          path: base/insights-impact
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            maxDuration: 3m
+---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:

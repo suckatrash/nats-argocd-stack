@@ -31,6 +31,15 @@ apps:
       tag: 955f49e1
     # Requires 'insights-sys-creds' and 'insights-sink-creds' secrets in GCP Secret Manager
 
+  # A second, client-only Insights release that assesses pull requests against
+  # the node above over NATS. It holds no database, so it can run a different
+  # build than the lab node.
+  insightsImpact:
+    image:
+      tag: 6732bccd
+    # Requires 'insights-impact-creds', 'insights-anthropic-api-key' and
+    # 'insights-github-token-order-pipeline' secrets in GCP Secret Manager
+
   orderPipeline:
     enabled: true
     image: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/order-pipeline:latest

@@ -597,6 +597,11 @@ spec:
                   mountPath: /etc/insights/creds
                   readOnly: true
               extraEnv:
+                # A client-only node resolves its NATS connection like the CLI,
+                # which looks up the current user; the image has no cgo and no
+                # $USER of its own.
+                USER: insights
+                HOME: /var/lib/insights
                 ANTHROPIC_API_KEY:
                   valueFrom:
                     secretKeyRef:

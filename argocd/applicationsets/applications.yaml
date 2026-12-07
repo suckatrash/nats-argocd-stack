@@ -464,6 +464,23 @@ spec:
                       url: http://alertmanager.insights.svc.cluster.local:9093/api/v2/alerts
                       enabled: true
                       subscriptions: ["*"]
+                # Pull request impact assessment: this node polls the repos
+                # below and posts a risk report and an insights/impact commit
+                # status on each pull request. Secrets come from the env vars
+                # set in extraEnv; the config only names them.
+                impact:
+                  enabled: true
+                  api-key: ${ANTHROPIC_API_KEY}
+                  repos:
+                    - repo: suckatrash/nats-order-pipeline
+                      token: ${GITHUB_TOKEN_ORDER_PIPELINE}
+                      systems: [default]
+                      exclude: ["**/*.md"]
+                      fail-on: high
+                      # In-cluster Prometheus; auth is only enforced at the
+                      # public ingress.
+                      prometheus:
+                        url: http://minimal.prometheus.svc.cluster.local
               # Mount the ExternalSecret-managed NATS creds (sys.creds,
               # sink.creds) referenced by config above.
               extraVolumes:
@@ -481,6 +498,19 @@ spec:
               sessionSeed:
                 existingSecret: insights-nats-creds
                 key: seed
+              # Impact assessment secrets from the ExternalSecret, referenced
+              # as ${...} in the impact config above.
+              extraEnv:
+                ANTHROPIC_API_KEY:
+                  valueFrom:
+                    secretKeyRef:
+                      name: insights-nats-creds
+                      key: anthropic-api-key
+                GITHUB_TOKEN_ORDER_PIPELINE:
+                  valueFrom:
+                    secretKeyRef:
+                      name: insights-nats-creds
+                      key: github-token-order-pipeline
         # Namespace + ExternalSecret that the chart does not manage.
         - repoURL: https://github.com/suckatrash/nats-argocd-stack.git
           targetRevision: main

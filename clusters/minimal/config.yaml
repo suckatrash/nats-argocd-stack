@@ -36,7 +36,7 @@ apps:
   # build than the lab node.
   insightsImpact:
     image:
-      tag: 1b81c402
+      tag: 32b68d91
     # Requires 'insights-impact-creds', 'insights-anthropic-api-key' and
     # 'insights-github-token-order-pipeline' secrets in GCP Secret Manager
 

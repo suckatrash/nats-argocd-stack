@@ -590,6 +590,16 @@ spec:
                       fail-on: high
                       prometheus:
                         url: http://minimal.prometheus.svc.cluster.local
+                    # NATS infrastructure: the same paths the retired
+                    # Impact Assessment workflow ran on.
+                    - repo: suckatrash/nats-argocd-stack
+                      token: ${GITHUB_TOKEN_NATS_ARGOCD_STACK}
+                      systems: [default]
+                      include: ["base/**", "clusters/**", "argocd/**"]
+                      exclude: ["**/*.md"]
+                      fail-on: high
+                      prometheus:
+                        url: http://minimal.prometheus.svc.cluster.local
               extraVolumes:
                 - name: creds
                   secret:
@@ -609,6 +619,12 @@ spec:
                       name: insights-impact
                       key: anthropic-api-key
                 GITHUB_TOKEN_ORDER_PIPELINE:
+                  valueFrom:
+                    secretKeyRef:
+                      name: insights-impact
+                      key: github-token-order-pipeline
+                # The same fine-grained token, granted both repos.
+                GITHUB_TOKEN_NATS_ARGOCD_STACK:
                   valueFrom:
                     secretKeyRef:
                       name: insights-impact

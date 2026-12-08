@@ -560,8 +560,12 @@ spec:
                   enabled: false
                 scraper:
                   enabled: false
+                # Web on to show the Change Impact page from this build; the
+                # lab node's UI runs a build without it. Reached by
+                # port-forward to svc/insights-impact.
                 web:
-                  enabled: false
+                  hostname: "0.0.0.0"
+                  external-url: http://localhost:8081
                 updater:
                   enabled: false
                 prometheus:
@@ -598,6 +602,9 @@ spec:
                 - name: creds
                   mountPath: /etc/insights/creds
                   readOnly: true
+              sessionSeed:
+                existingSecret: insights-impact
+                key: seed
               extraEnv:
                 ANTHROPIC_API_KEY:
                   valueFrom:

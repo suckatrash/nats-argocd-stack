@@ -43,7 +43,7 @@ apps:
   orderPipeline:
     enabled: true
     image: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/order-pipeline:latest
-    orderRate: "20"
+    orderRate: "30"
 
   otelCollector:
     enabled: true

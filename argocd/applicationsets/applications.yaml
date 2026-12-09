@@ -432,9 +432,8 @@ spec:
               config:
                 data-dir: /var/lib/insights
                 log-level: info
-                # Off for the change impact demo: a local web UI on this
-                # account would split page requests with this one. Revert
-                # after the demo.
+                # Off: the UI runs locally against this node over NATS. Two
+                # web UIs on one account would split page requests.
                 web:
                   enabled: false
                   hostname: "0.0.0.0"
@@ -490,8 +489,9 @@ spec:
           targetRevision: main
           path: base/insights
       syncPolicy:
-        # Paused while the lab database's landing-page tables are removed;
-        # restored by the change that moves this node to the impact build.
+        automated:
+          prune: true
+          selfHeal: true
         syncOptions:
           - CreateNamespace=true
         retry:

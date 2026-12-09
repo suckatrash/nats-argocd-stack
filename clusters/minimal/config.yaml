@@ -28,7 +28,7 @@ apps:
     image:
       registry: us-central1-docker.pkg.dev/erik-sandbox-408216/insights
       repository: insights
-      tag: 955f49e1
+      tag: c689eb55
     # Requires 'insights-sys-creds' and 'insights-sink-creds' secrets in GCP Secret Manager
 
   # A second, client-only Insights release that assesses pull requests against
@@ -36,7 +36,7 @@ apps:
   # build than the lab node.
   insightsImpact:
     image:
-      tag: 2b342879
+      tag: c689eb55
     # Requires 'insights-impact-creds', 'insights-anthropic-api-key' and
     # 'insights-github-token-order-pipeline' secrets in GCP Secret Manager
 

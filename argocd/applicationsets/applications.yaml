@@ -490,9 +490,8 @@ spec:
           targetRevision: main
           path: base/insights
       syncPolicy:
-        automated:
-          prune: true
-          selfHeal: true
+        # Paused while the lab database's landing-page tables are removed;
+        # restored by the change that moves this node to the impact build.
         syncOptions:
           - CreateNamespace=true
         retry:

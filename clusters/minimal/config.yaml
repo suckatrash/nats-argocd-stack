@@ -63,15 +63,18 @@ apps:
     monitoringHost: nats-mon.gcp.iamusingtheinternet.com
 
     # Container image
-    # Preview release from Synadia. Switch to a custom profiling build (a
-    # Pyroscope-enabled nats-server in the private Artifact Registry, e.g.
-    # us-central1-docker.pkg.dev/erik-sandbox-408216/insights/nats-server) when
-    # live profiling is needed, or to repository "nats" for stable releases.
+    # IMAGE OVERRIDE (disabled): the chart's default image (nats:<chart
+    # appVersion>-alpine) is used. To pin a Synadia preview or a custom
+    # profiling build (a Pyroscope-enabled nats-server in the private Artifact
+    # Registry, e.g.
+    # us-central1-docker.pkg.dev/erik-sandbox-408216/insights/nats-server),
+    # uncomment repository/tag here AND the matching lines in
+    # argocd/applicationsets/applications.yaml (search "IMAGE OVERRIDE").
     image:
-      repository: synadia/nats-server
+      # repository: synadia/nats-server
       # Preview releases are only published with a variant suffix (no bare
       # tag); -scratch mirrors the default scratch-based `nats:VERSION` image.
-      tag: 2.15.2-scratch
+      # tag: 2.15.2-scratch
       pullPolicy: IfNotPresent
 
     auth:

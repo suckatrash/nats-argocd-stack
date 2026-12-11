@@ -27,7 +27,7 @@ spec:
       sources:
         - repoURL: https://nats-io.github.io/k8s/helm/charts/
           chart: nats
-          targetRevision: 2.15.0
+          targetRevision: 2.15.3
           helm:
             values: |
               config:
@@ -116,8 +116,12 @@ spec:
                       prometheus.io/port: "{{.apps.nats.promExporter.port}}"
               container:
                 image:
-                  repository: "{{.apps.nats.image.repository}}"
-                  tag: "{{.apps.nats.image.tag}}"
+                  # IMAGE OVERRIDE (disabled): chart default image is used.
+                  # Go-template comments, since missingkey=error still
+                  # evaluates template actions inside YAML comments. Uncomment together
+                  # with apps.nats.image.repository/tag in clusters/*/config.yaml.
+                  {{/* repository: "{{.apps.nats.image.repository}}" */}}
+                  {{/* tag: "{{.apps.nats.image.tag}}" */}}
                   pullPolicy: "{{.apps.nats.image.pullPolicy}}"
                 # Pyroscope profiling for the custom nats-server build. Token is
                 # sourced from the 'pyroscope-creds' secret (created out of band).

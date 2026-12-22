@@ -75,9 +75,8 @@ spec:
               requests:
                 cpu: 10m
                 memory: 32Mi
-            serviceAccount:
-              annotations:
-                iam.gke.io/gcp-service-account: external-dns@{{.gcp.project}}.iam.gserviceaccount.com
+            # DNS01 (Cloud DNS) uses the VM's service account via the GCE
+            # metadata server; no key or annotation needed.
       syncPolicy:
         automated:
           prune: true
@@ -283,10 +282,10 @@ spec:
             interval: 1m
             logLevel: info
             registry: txt
+            # Cloud DNS access comes from the VM's service account via the GCE
+            # metadata server.
             serviceAccount:
               create: true
-              annotations:
-                iam.gke.io/gcp-service-account: 'external-dns@{{.gcp.project}}.iam.gserviceaccount.com'
             resources:
               requests:
                 cpu: 10m

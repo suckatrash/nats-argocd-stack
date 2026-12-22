@@ -116,12 +116,13 @@ spec:
                       prometheus.io/port: "{{.apps.nats.promExporter.port}}"
               container:
                 image:
-                  # IMAGE OVERRIDE (disabled): chart default image is used.
-                  # Go-template comments, since missingkey=error still
-                  # evaluates template actions inside YAML comments. Uncomment together
-                  # with apps.nats.image.repository/tag in clusters/*/config.yaml.
-                  {{/* repository: "{{.apps.nats.image.repository}}" */}}
-                  {{/* tag: "{{.apps.nats.image.tag}}" */}}
+                  # Empty repository/tag fall back to the chart default image.
+                  {{- if .apps.nats.image.repository }}
+                  repository: "{{.apps.nats.image.repository}}"
+                  {{- end }}
+                  {{- if .apps.nats.image.tag }}
+                  tag: "{{.apps.nats.image.tag}}"
+                  {{- end }}
                   pullPolicy: "{{.apps.nats.image.pullPolicy}}"
                 # Pyroscope profiling for the custom nats-server build. Token is
                 # sourced from the 'pyroscope-creds' secret (created out of band).
@@ -253,13 +254,12 @@ spec:
               persistentVolume:
                 enabled: true
                 size: 10Gi
-                storageClass: standard-rwo
+                storageClass: '{{.storage.className}}'
               # 512Mi OOM-killed the server during WAL replay, which crash-looped
               # the app and grew the WAL further. Keep the memory request here;
-              # it guards replay. The CPU request is 50m so the pod fits on the
-              # single us-central1-c node it shares with nats-0 (its PV pins it
-              # to that zone, which sits ~93% CPU-requested); the 500m limit
-              # still lets it burst for scrapes and compaction.
+              # it guards replay. The CPU request stays small for the shared
+              # node; the 500m limit still lets it burst for scrapes and
+              # compaction.
               resources:
                 requests:
                   cpu: 50m
@@ -421,10 +421,9 @@ spec:
               persistence:
                 enabled: true
                 size: 10Gi
-                storageClass: standard-rwo
-              # Zone-us-central1-f node (where the data PVC pins this pod) runs
-              # hot on CPU requests; keep the request small so the pod fits. The
-              # 2-core limit still lets it burst.
+                storageClass: {{.storage.className}}
+              # Small CPU request for the shared node; the 2-core limit still
+              # lets it burst.
               resources:
                 requests:
                   cpu: 25m
@@ -683,28 +682,28 @@ spec:
               patch: |
                 - op: replace
                   path: /spec/template/spec/containers/0/image
-                  value: '{{.apps.orderPipeline.image}}'
+                  value: '{{.apps.orderPipeline.image.repository}}:{{.apps.orderPipeline.image.tag}}'
             - target:
                 kind: Deployment
                 name: processor
               patch: |
                 - op: replace
                   path: /spec/template/spec/containers/0/image
-                  value: '{{.apps.orderPipeline.image}}'
+                  value: '{{.apps.orderPipeline.image.repository}}:{{.apps.orderPipeline.image.tag}}'
             - target:
                 kind: Deployment
                 name: notifier
               patch: |
                 - op: replace
                   path: /spec/template/spec/containers/0/image
-                  value: '{{.apps.orderPipeline.image}}'
+                  value: '{{.apps.orderPipeline.image.repository}}:{{.apps.orderPipeline.image.tag}}'
             - target:
                 kind: Deployment
                 name: analytics
               patch: |
                 - op: replace
                   path: /spec/template/spec/containers/0/image
-                  value: '{{.apps.orderPipeline.image}}'
+                  value: '{{.apps.orderPipeline.image.repository}}:{{.apps.orderPipeline.image.tag}}'
             - target:
                 kind: ConfigMap
                 name: order-pipeline-config
@@ -807,7 +806,14 @@ spec:
               patch: |
                 - op: replace
                   path: /spec/template/spec/containers/0/image
-                  value: '{{.apps.otelCollector.image}}'
+                  value: '{{.apps.otelCollector.image.repository}}:{{.apps.otelCollector.image.tag}}'
+            - target:
+                kind: Deployment
+                name: otel-collector-consumer
+              patch: |
+                - op: replace
+                  path: /spec/template/spec/containers/0/image
+                  value: '{{.apps.otelCollector.image.repository}}:{{.apps.otelCollector.image.tag}}'
       syncPolicy:
         automated:
           prune: true

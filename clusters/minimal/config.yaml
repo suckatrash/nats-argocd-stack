@@ -7,6 +7,10 @@ gcp:
   region: us-central1
   network: default
 
+# StorageClass for app volumes. local-path is k3s's built-in node-disk class.
+storage:
+  className: local-path
+
 dns:
   baseDomain: gcp.iamusingtheinternet.com
   zoneName: iamusingtheinternet-delegated
@@ -42,7 +46,9 @@ apps:
 
   orderPipeline:
     enabled: true
-    image: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/order-pipeline:latest
+    image:
+      repository: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/order-pipeline
+      tag: latest
     orderRate: "20"
 
   otelCollector:
@@ -50,8 +56,10 @@ apps:
     # Custom ocb-built image. Temporarily the CONTRIB nats exporter + receiver
     # (core NATS) built from the opentelemetry-collector-contrib checkout for PR
     # testing; revert to the natscore build (:4bc820f) afterwards. Immutable tag.
-    # base/otel-collector/consumer-deployment.yaml pins the same image.
-    image: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/otelcol-nats:nats-contrib-20261026150353
+    # Used by both the producer and the consumer deployment.
+    image:
+      repository: us-central1-docker.pkg.dev/erik-sandbox-408216/insights/otelcol-nats
+      tag: nats-contrib-20261026150353
 
   jaeger:
     enabled: true
@@ -62,19 +70,14 @@ apps:
     host: nats1.gcp.iamusingtheinternet.com
     monitoringHost: nats-mon.gcp.iamusingtheinternet.com
 
-    # Container image
-    # IMAGE OVERRIDE (disabled): the chart's default image (nats:<chart
-    # appVersion>-alpine) is used. To pin a Synadia preview or a custom
-    # profiling build (a Pyroscope-enabled nats-server in the private Artifact
-    # Registry, e.g.
-    # us-central1-docker.pkg.dev/erik-sandbox-408216/insights/nats-server),
-    # uncomment repository/tag here AND the matching lines in
-    # argocd/applicationsets/applications.yaml (search "IMAGE OVERRIDE").
+    # Container image. Empty repository/tag use the chart's default image
+    # (nats:<chart appVersion>-alpine). Set them to pin a Synadia preview
+    # (synadia/nats-server, tags carry a variant suffix such as 2.15.2-scratch)
+    # or a custom build in the private Artifact Registry, e.g.
+    # us-central1-docker.pkg.dev/erik-sandbox-408216/insights/nats-server.
     image:
-      # repository: synadia/nats-server
-      # Preview releases are only published with a variant suffix (no bare
-      # tag); -scratch mirrors the default scratch-based `nats:VERSION` image.
-      # tag: 2.15.2-scratch
+      repository: ""
+      tag: ""
       pullPolicy: IfNotPresent
 
     auth:
@@ -108,7 +111,7 @@ apps:
         pvc:
           enabled: true
           size: 10Gi
-          storageClassName: standard-rwo
+          storageClassName: local-path
         maxSize: ""                   # defaults to PVC size
       memoryStore:
         enabled: true
